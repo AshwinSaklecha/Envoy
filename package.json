@@ -1,0 +1,31 @@
+{
+  "name": "envoy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Voice-first AI concierge built for Push to Prod hackathon",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/*.js",
+    "gen-key": "node scripts/gen-encryption-key.js",
+    "smoke:llm": "node scripts/smoke-gemini-turn.js",
+    "smoke:sarvam": "node scripts/smoke-sarvam-tts.js",
+    "tunnel": "ngrok http 3000"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.68.0",
+    "@modelcontextprotocol/sdk": "^1.22.0",
+    "better-sqlite3": "^12.4.1",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "pino": "^10.0.0",
+    "twilio": "^5.10.3",
+    "ws": "^8.18.3",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {}
+}
