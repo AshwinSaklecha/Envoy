@@ -29,6 +29,22 @@ export async function createClaudeOrchestrator({
   notify = null,
   webcmd = null,
 }) {
+  /**
+   * Optional callback fired after every MCP tool call with
+   * { tool, args, result, ok }. Used by the text harness (/agent/turn,
+   * scripts/chat.mjs) to show what the agent decided to do. The voice path
+   * does not pass it, so live calls are unaffected.
+   * Overridable per-turn via handleTurn({ ..., onToolEvent }).
+   */
+  let toolEventSink = null;
+
+  function emitToolEvent(evt) {
+    try {
+      toolEventSink?.(evt);
+    } catch (err) {
+      logger.warn({ err: err.message, tool: evt.tool }, 'tool event sink failed');
+    }
+  }
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY required');
 
   const anthropic = new Anthropic({ apiKey });
@@ -58,7 +74,8 @@ export async function createClaudeOrchestrator({
     };
   });
 
-  async function handleTurn({ text, session, history }) {
+  async function handleTurn({ text, session, history, onToolEvent }) {
+    if (onToolEvent) toolEventSink = typeof onToolEvent === 'function' ? onToolEvent : null;
     history.push({ role: 'user', content: redactPII(text) });
 
     const system = SYSTEM_PROMPT + phoneHint(session);
@@ -111,13 +128,26 @@ export async function createClaudeOrchestrator({
             (result.content?.[0]?.text
               ? safeJson(result.content[0].text)
               : result.content);
+          const ok = !result.isError;
+          emitToolEvent({
+            tool: block.name,
+            args: block.input ?? {},
+            result: payload,
+            ok,
+          });
           toolResults.push({
             type: 'tool_result',
             tool_use_id: block.id,
             content: JSON.stringify(payload),
-            is_error: Boolean(result.isError),
+            is_error: !ok,
           });
         } catch (err) {
+          emitToolEvent({
+            tool: block.name,
+            args: block.input ?? {},
+            result: { error: err.message },
+            ok: false,
+          });
           toolResults.push({
             type: 'tool_result',
             tool_use_id: block.id,

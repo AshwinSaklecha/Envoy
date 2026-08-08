@@ -122,3 +122,4 @@
 {"level":30,"time":1786185901699,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Thank you","language":"en-IN","msg":"stt transcript"}
 {"level":40,"time":1786185918058,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","turnId":7,"msg":"tts safety timeout — forcing finishSpeaking"}
 {"level":30,"time":1786185918117,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","msg":"twilio stream stop"}
+{"level":30,"time":1786188487521,"pid":24680,"hostname":"AshwinSaklecha","phone":"+917014472677","bodyLen":2,"msg":"whatsapp text received"}

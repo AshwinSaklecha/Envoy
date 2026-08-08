@@ -89,13 +89,6 @@ export function attachMediaStream({
   slowTurnApologyMs = SLOW_TURN_APOLOGY_MS,
   sttReconnectBackoffMs = STT_RECONNECT_BACKOFF_MS,
   sttReconnectMaxAttempts = STT_RECONNECT_MAX_ATTEMPTS,
-  /**
-   * Scripted-demo mode: advance on every caller speech-end regardless of what
-   * STT actually transcribed. `deps.handleTurn` is expected to ignore `text`
-   * and drive a fixed step sequence — see voice/demo-script.js. This exists
-   * because live STT is not reliable enough to gate a timed demo on.
-   */
-  demoMode = false,
 }) {
   let session = null;
   let stt = null;
@@ -311,28 +304,6 @@ export function attachMediaStream({
     }, flushDelayMs);
   }
 
-  /**
-   * Demo mode's equivalent of scheduleTranscriptFlush: advances the fixed
-   * script on a timer after the caller stops talking, whatever (if anything)
-   * STT produced. The heard text is still captured and logged for visibility
-   * on the recording, but never gates whether the step fires.
-   */
-  function scheduleDemoAdvance() {
-    if (flushTimer) clearTimeout(flushTimer);
-    flushTimer = setTimeout(() => {
-      flushTimer = null;
-      if (!session || session.state === 'closed') return;
-      if (handlingTurn || session.state === 'speaking') return;
-      const heard = correctBrandNames(session.takeTranscript());
-      lastFlushAt = Date.now();
-      logger.info(
-        { callSid: session.callSid, heard: redactPII(heard) },
-        'demo mode: advancing script regardless of transcript'
-      );
-      runTurn(heard || '[demo: unheard]', { force: true });
-    }, flushDelayMs);
-  }
-
   async function speakUtterance(reply, turnId, { fillers = true } = {}) {
     if (!reply || !session || session.state === 'closed') return;
     if (turnId !== turnSeq) return;
@@ -466,10 +437,7 @@ export function attachMediaStream({
     }
     const { bargedIn } = session.onStartSpeech();
     logger.info({ callSid: session.callSid, bargedIn }, 'speech start (local vad)');
-    // A scripted demo must never drop a step. Barge-in invalidates the in-flight
-    // turn, which silently skipped script steps (the caller reached the end of
-    // the script without ever getting a payment link), so let the agent finish.
-    if (bargedIn && !demoMode) {
+    if (bargedIn) {
       // Invalidate the in-flight turn so its reply is discarded on arrival.
       turnSeq += 1;
       handlingTurn = false;
@@ -487,10 +455,6 @@ export function attachMediaStream({
       { callSid: session.callSid, pending: redactPII(session.peekTranscript()) },
       'speech end (local vad)'
     );
-    if (demoMode) {
-      scheduleDemoAdvance();
-      return;
-    }
     scheduleTranscriptFlush();
     if (pendingSttReconnect && pinnedLanguage) {
       pendingSttReconnect = false;
@@ -509,9 +473,9 @@ export function attachMediaStream({
     }
   }
 
-  async function runTurn(text, { force = false } = {}) {
+  async function runTurn(text) {
     if (!text || handlingTurn || !session || session.state === 'closed') return;
-    if (!force && !isUsableTranscript(text)) return;
+    if (!isUsableTranscript(text)) return;
     handlingTurn = true;
     const turnId = ++turnSeq;
     const startedAt = Date.now();

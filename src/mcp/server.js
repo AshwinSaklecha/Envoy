@@ -7,6 +7,7 @@ import crypto from 'node:crypto';
 import { config } from '../config.js';
 import { logger, redactPII } from '../logger.js';
 import { buildUpiLink, cartTotals, readCart, searchAndAdd } from '../portal/zepto.js';
+import { createDistrictPortal } from '../portal/district.js';
 
 /**
  * Build the Envoy MCP server — genuine MCP tools Claude orchestrates.
@@ -37,6 +38,7 @@ export function createMcpServer({
   webcmd = null,
 }) {
   const server = new McpServer({ name: 'envoy', version: '0.1.0' });
+  const district = webcmd ? createDistrictPortal({ webcmd }) : null;
 
   function audit(event, detail, phone = null, sessionId = null) {
     let safe = null;
@@ -683,7 +685,11 @@ export function createMcpServer({
 
         const result = await whatsapp.sendMessage(phone, text);
         audit('tool_call', { tool: 'zepto_payment_link', total: totals.total }, phone);
-        if (result.ok === false) return fail('WhatsApp rejected the payment link.');
+        if (result.ok === false) {
+          return fail(
+            `WhatsApp rejected the payment link: ${result.errorCode ? `error ${result.errorCode} — ` : ''}${result.error ?? result.errorMessage ?? 'unknown error'}`
+          );
+        }
         return ok({ sent: true, total: totals.total, items: totals.items, link });
       } catch (err) {
         return fail(err.message);

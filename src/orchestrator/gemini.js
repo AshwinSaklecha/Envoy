@@ -65,7 +65,8 @@ export async function createGeminiOrchestrator({
   /**
    * Gemini history: array of { role: 'user'|'model', parts: [...] }
    */
-  async function handleTurn({ text, session, history }) {
+  async function handleTurn({ text, session, history, onToolEvent }) {
+    if (onToolEvent) toolEventSink = typeof onToolEvent === 'function' ? onToolEvent : null;
     history.push({
       role: 'user',
       parts: [{ text: redactPII(text) }],
