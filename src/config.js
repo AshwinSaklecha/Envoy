@@ -61,8 +61,7 @@ export const config = {
 
   maya: {
     apiKey: optional('MAYA_API_KEY'),
-    sttModel: optional('MAYA_STT_MODEL', 'maya-2-flash'),
-    ttsModel: optional('MAYA_TTS_MODEL', 'maya-2-native'),
+    ttsVoice: optional('MAYA_TTS_VOICE', 'Ananya'),
   },
 
   sarvam: {

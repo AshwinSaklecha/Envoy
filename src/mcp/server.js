@@ -125,7 +125,7 @@ export function createMcpServer({
       if (!db.getProfile(phone)) {
         db.upsertProfile(phone, {});
       }
-      const filing = db.addAction(phone, { kind, reference_no, summary });
+      const filing = db.addAction(phone, { type: kind, reference_no, summary });
       audit('tool_call', { tool: 'log_action', kind, reference_no }, phone);
       return ok(filing);
     }

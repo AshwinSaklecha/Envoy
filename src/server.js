@@ -8,7 +8,6 @@ import { createConsentStore } from './session/consent.js';
 import { attachMediaStream } from './voice/media-stream.js';
 import { createSarvamStt } from './sarvam/stt.js';
 import { createSarvamTts } from './sarvam/tts.js';
-import { createMayaStt } from './maya/stt.js';
 import { createMayaTts } from './maya/tts.js';
 import { createMediaStore } from './whatsapp/media-store.js';
 import { createWebcmdRunner } from './portal/webcmd.js';
@@ -119,8 +118,8 @@ async function main() {
 
   const wss = new WebSocketServer({ server, path: '/media-stream' });
   wss.on('connection', (ws) => {
-    if ((!integrations.sarvam && !integrations.maya) || !orchestrator) {
-      logger.error('Media Stream connection rejected — Voice engine/orchestrator not configured');
+    if (!integrations.sarvam || !orchestrator) {
+      logger.error('Media Stream connection rejected — Sarvam STT/orchestrator not configured');
       ws.close(1013, 'voice stack not configured');
       return;
     }
@@ -131,23 +130,17 @@ async function main() {
       defaultLanguage: config.defaultLanguage,
       deps: {
         createStt: ({ languageCode }) =>
-          integrations.maya
-            ? createMayaStt({
-                apiKey: config.maya.apiKey,
-                languageCode: languageCode || config.defaultLanguage,
-                sampleRate: 8000,
-              })
-            : createSarvamStt({
-                apiKey: config.sarvam.apiKey,
-                languageCode: languageCode || config.defaultLanguage,
-                sampleRate: 8000,
-              }),
+          createSarvamStt({
+            apiKey: config.sarvam.apiKey,
+            languageCode: languageCode || config.defaultLanguage,
+            sampleRate: 8000,
+          }),
         createTts: ({ languageCode }) =>
           integrations.maya
             ? createMayaTts({
                 apiKey: config.maya.apiKey,
                 languageCode: languageCode || config.defaultLanguage,
-                sampleRate: 8000,
+                voice: config.maya.ttsVoice,
               })
             : createSarvamTts({
                 apiKey: config.sarvam.apiKey,

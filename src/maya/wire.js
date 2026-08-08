@@ -1,133 +1,72 @@
 /**
- * Maya Research wire payloads.
- * (Placeholder schema based on typical streaming voice APIs until exact docs are available).
+ * Maya Research TTS wire helpers.
+ *
+ * Verified against docs.mayaresearch.ai (2026-08-08):
+ *   WSS endpoint: wss://tts.mayaresearch.ai/v1/tts/stream
+ *   Auth:         Authorization: Bearer <key>
+ *   Protocol:     JSON frames (v2)
+ *
+ * Audio: 24 kHz PCM16 LE mono, base64-encoded in {"type":"audio","audio":"..."}
+ * Twilio needs 8 kHz mulaw. Pipeline:
+ *   Maya 24 kHz PCM16 → downsample 3:1 → 8 kHz PCM16 → mulaw encode
  */
 
-/** Upsample 8 kHz PCM16 mono → 16 kHz by sample duplication (telephony→STT). */
-export function upsamplePcm16x2(pcm8) {
-  const src = Buffer.from(pcm8);
-  const out = Buffer.alloc(src.length * 2);
-  for (let i = 0; i < src.length; i += 2) {
-    out[i * 2] = src[i];
-    out[i * 2 + 1] = src[i + 1];
-    out[i * 2 + 2] = src[i];
-    out[i * 2 + 3] = src[i + 1];
-  }
-  return out;
+const MAYA_WSS_URL = 'wss://tts.mayaresearch.ai/v1/tts/stream';
+
+const LANG_MAP = {
+  'hi-IN': 'hi', 'en-IN': 'en', 'en-US': 'en',
+  'te-IN': 'te', 'ta-IN': 'ta', 'bn-IN': 'bn',
+  'mr-IN': 'mr', 'kn-IN': 'kn', 'ml-IN': 'ml',
+  'gu-IN': 'gu', 'pa-IN': 'pa', 'or-IN': 'or',
+};
+
+export function mapLanguageCode(bcp47) {
+  if (!bcp47) return 'hi';
+  return LANG_MAP[bcp47] || bcp47.split('-')[0] || 'hi';
 }
 
-/** Wrap PCM16 LE mono in a minimal WAV header (Sarvam encoding=audio/wav). */
-export function pcm16ToWavBuffer(pcm16, sampleRate = 16000) {
-  const pcm = Buffer.from(pcm16);
-  const buf = Buffer.alloc(44 + pcm.length);
-  buf.write('RIFF', 0);
-  buf.writeUInt32LE(36 + pcm.length, 4);
-  buf.write('WAVE', 8);
-  buf.write('fmt ', 12);
-  buf.writeUInt32LE(16, 16); // PCM fmt chunk size
-  buf.writeUInt16LE(1, 20); // audio format = PCM
-  buf.writeUInt16LE(1, 22); // mono
-  buf.writeUInt32LE(sampleRate, 24);
-  buf.writeUInt32LE(sampleRate * 2, 28); // byte rate
-  buf.writeUInt16LE(2, 32); // block align
-  buf.writeUInt16LE(16, 34); // bits per sample
-  buf.write('data', 36);
-  buf.writeUInt32LE(pcm.length, 40);
-  pcm.copy(buf, 44);
-  return buf;
+export function buildConnectUrl() {
+  return MAYA_WSS_URL;
 }
 
-export function buildSttConnectUrl({
-  baseUrl = 'wss://api.mayaresearch.ai/v1/stt/stream',
-  languageCode = 'unknown',
-  sampleRate = 16000,
-  model = 'maya-2-flash',
-  mode = 'transcribe',
-} = {}) {
-  // Verified against Sarvam docs (2026-08-06): query param is `language_code`
-  // (underscore), NOT `language-code` (hyphen). Using hyphen silently ignores
-  // the value and breaks auto-detect + language pinning.
-  const params = new URLSearchParams({
-    language_code: languageCode,
-    model,
-    mode,
-    sample_rate: String(sampleRate),
-    input_audio_codec: 'wav',
-    with_vad: 'true',
-    high_vad_sensitivity: 'true',
-  });
-  return `${baseUrl}?${params.toString()}`;
-}
-
-/**
- * Nested audio frame per OpenAPI `speechToTextStreaming_audioMessage`.
- * @param {Buffer} pcm16At8k  Twilio-decoded PCM16 @ 8 kHz
- */
-export function buildSttAudioMessage(pcm16At8k, telephonyRate = 8000) {
-  const pcm16 =
-    telephonyRate === 8000 ? upsamplePcm16x2(pcm16At8k) : Buffer.from(pcm16At8k);
-  const sampleRate = telephonyRate === 8000 ? 16000 : telephonyRate;
-  const wav = pcm16ToWavBuffer(pcm16, sampleRate);
+/** First frame — required to have v2:true. model is sticky per connection. */
+export function buildStartMessage({ voice = 'Ananya', language = 'hi' } = {}) {
   return {
-    audio: {
-      data: wav.toString('base64'),
-      sample_rate: sampleRate,
-      encoding: 'audio/wav',
-    },
+    type: 'start',
+    v2: true,
+    voice,
+    language: mapLanguageCode(language),
   };
 }
 
-export function buildTtsConnectUrl({
-  baseUrl = 'wss://api.mayaresearch.ai/v1/tts/stream',
-  model = 'maya-2-native',
-  sendCompletionEvent = true,
-} = {}) {
-  const params = new URLSearchParams({
-    model,
-    send_completion_event: String(sendCompletionEvent),
-  });
-  return `${baseUrl}?${params.toString()}`;
-}
-
 /**
- * TTS config — telephony-matched mulaw/8000.
- * Do NOT send pitch/loudness with bulbul:v3 (unsupported per model docs).
+ * Text frame. One per sentence. Set continue:false on the last sentence
+ * of a turn to close it and receive an `end` frame.
  */
-export function buildTtsConfigMessage({
-  languageCode = 'hi-IN',
-  speaker = 'default',
-  sampleRate = 8000,
-  pace = 1.0,
-} = {}) {
-  if (pace < 0.5 || pace > 2.0) {
-    throw new Error('bulbul:v3 pace must be in [0.5, 2.0]');
-  }
-  // Verified against Sarvam TTS docs (2026-08-06): key is `target_language_code`,
-  // NOT `language_code`. Wrong key silently uses default language.
-  // `speech_sample_rate` must be a number (integer Hz). mulaw codec confirmed
-  // supported. min_buffer_size ≥ 50 (< 50 returns 422). pace ∈ [0.5, 2.0].
-  // pitch/loudness are NOT supported by bulbul:v3 — do not add them.
-  return {
-    type: 'config',
-    data: {
-      target_language_code: languageCode,
-      speaker,
-      pace,
-      min_buffer_size: 50,
-      max_chunk_length: 200,
-      output_audio_codec: 'mulaw',
-      speech_sample_rate: Number(sampleRate),
-    },
-  };
-}
-
-export function buildTtsTextMessage(text) {
+export function buildTextMessage({ contextId, text, isFinal = true }) {
   return {
     type: 'text',
-    data: { text: String(text).slice(0, 2500) },
+    context_id: contextId,
+    text: String(text).slice(0, 5000),
+    continue: !isFinal,
   };
 }
 
-export function buildTtsFlushMessage() {
-  return { type: 'flush' };
+/** Barge-in: cancel the current turn. Server replies with `cancelled`. */
+export function buildCancelMessage(contextId) {
+  return { type: 'cancel', context_id: contextId };
+}
+
+/**
+ * Downsample 24 kHz PCM16 LE mono → 8 kHz PCM16 LE mono (3:1 ratio).
+ * Simple pick-every-3rd-sample — sufficient for telephony voice.
+ */
+export function downsample24kTo8k(pcm24kBuf) {
+  const srcSamples = Math.floor(pcm24kBuf.length / 2);
+  const dstSamples = Math.floor(srcSamples / 3);
+  const out = Buffer.allocUnsafe(dstSamples * 2);
+  for (let i = 0; i < dstSamples; i++) {
+    out.writeInt16LE(pcm24kBuf.readInt16LE(i * 3 * 2), i * 2);
+  }
+  return out;
 }
