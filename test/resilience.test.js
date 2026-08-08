@@ -88,6 +88,10 @@ function startCall(ws, bus, overrides = {}) {
     },
     greetingText: null,
     flushDelayMs: 0,
+    // These tests emit transcripts directly rather than feeding audio, so local
+    // VAD never marks utterance boundaries; without this, back-to-back
+    // utterances would be treated as trailing fragments of one another.
+    trailingTranscriptMs: 0,
     ...(overrides.media || {}),
   });
   ws.emit(

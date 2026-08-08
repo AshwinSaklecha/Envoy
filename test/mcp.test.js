@@ -54,6 +54,7 @@ test('mcp: lists expected tools', async () => {
     assert.ok(names.includes('webcmd_site'), 'has webcmd_site');
     assert.ok(names.includes('webcmd_site_help'), 'has webcmd_site_help');
     assert.ok(names.includes('webcmd_screenshot'), 'has webcmd_screenshot');
+    assert.ok(names.includes('sync_site_address'), 'has sync_site_address');
     assert.equal(
       names.filter((name) => name === 'send_whatsapp_message').length,
       1,
@@ -166,6 +167,53 @@ test('mcp: memory round-trip via real MCP protocol', async () => {
     assert.equal(got.name, 'Lakshmi');
     assert.equal(got.language, 'hi-IN');
   });
+});
+
+test('mcp: sync_site_address reads Zepto UI and saves profile address', async () => {
+  const calls = [];
+  const webcmd = {
+    site: async (site, command) => {
+      calls.push(['site', site, command]);
+      return [{ selected: true, label: '', area: '', city: '', pincode: '' }];
+    },
+    open: async (url) => {
+      calls.push(['open', url]);
+      return 'ok';
+    },
+    find: async (q) => {
+      calls.push(['find', q]);
+      return 'ok';
+    },
+    click: async (t) => {
+      calls.push(['click', t]);
+      return 'ok';
+    },
+    state: async () => {
+      calls.push(['state']);
+      return `
+        [4]<button aria-haspopup=dialog aria-label=Other />
+          [2]<h3 data-testid=user-address />
+            <span>Other</span>
+            <span>-</span>
+            <span>Scaler, 4711 Velankani Drive, Electronics City Phase 1, Bengaluru</span>
+      `;
+    },
+  };
+
+  await withClient(async ({ client, db }) => {
+    const phone = '+917014472677';
+    const { res, data } = await call(client, 'sync_site_address', {
+      phone,
+      site: 'zepto',
+    });
+    assert.equal(Boolean(res.isError), false);
+    assert.match(data.address, /Electronics City/i);
+    assert.equal(data.saved_to_profile, true);
+    const profile = db.getProfile(phone);
+    assert.match(profile.address, /Scaler/i);
+    assert.ok(calls.some((c) => c[0] === 'open'));
+    assert.ok(calls.some((c) => c[0] === 'state'));
+  }, { webcmd });
 });
 
 test('mcp: log_action records an action', async () => {

@@ -10,10 +10,10 @@
  */
 
 export const FILLER_PHRASES = [
-  'Ek minute, main dekh raha hoon.',
-  'Main kaam kar raha hoon, ek second.',
-  'Thoda rukiye, main check kar raha hoon.',
-  'Zara rukiye, main ise dekh raha hoon.',
+  'One moment, let me check.',
+  'Working on it, one second.',
+  'Just a moment, checking that now.',
+  'Hold on, looking into it.',
 ];
 
 /**
@@ -22,10 +22,10 @@ export const FILLER_PHRASES = [
  * fine here because the actual work is usually slower.
  */
 export const TOOL_FILLER_PHRASES = [
-  'Main website par kaam kar raha hoon, ek minute.',
-  'Ek minute, main aapke kaam ko kar raha hoon.',
-  'Zara si der, main wahan se details la raha hoon.',
-  'Main abhi us par kaam kar raha hoon.',
+  "I'm working on the website, one minute.",
+  'One moment, I am doing that for you.',
+  'Just a moment, fetching the details.',
+  "I'm on it right now.",
 ];
 
 /** Pick the next filler phrase round-robin so repeats sound natural. */

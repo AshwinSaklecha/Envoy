@@ -1,0 +1,124 @@
+{"level":30,"time":1786185029176,"pid":24680,"hostname":"AshwinSaklecha","integrations":{"anthropic":true,"gemini":true,"twilio":true,"maya":true,"sarvam":true,"resend":false,"encryptionKey":true,"publicWebhookUrl":true,"llmProvider":"anthropic"},"msg":"envoy starting"}
+{"level":30,"time":1786185029186,"pid":24680,"hostname":"AshwinSaklecha","msg":"database open"}
+{"level":30,"time":1786185029450,"pid":24680,"hostname":"AshwinSaklecha","llm":"anthropic","whatsapp":true,"email":false,"outbound":true,"msg":"orchestrator ready"}
+{"level":30,"time":1786185029455,"pid":24680,"hostname":"AshwinSaklecha","port":3000,"msg":"envoy listening"}
+{"level":30,"time":1786185736002,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","from":"+917014472677","msg":"inbound call → media stream"}
+{"level":40,"time":1786185739094,"pid":24680,"hostname":"AshwinSaklecha","msg":"DEMO_MODE is on — call flow is hardcoded, not driven by Claude"}
+{"level":30,"time":1786185748525,"pid":24680,"hostname":"AshwinSaklecha","msg":"twilio media stream connected"}
+{"level":30,"time":1786185748628,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","from":"+917014472677","msg":"call session started"}
+{"level":30,"time":1786185748631,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185748644,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","msg":"playing greeting"}
+{"level":30,"time":1786185749995,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","language":"unknown","msg":"stt open"}
+{"level":30,"time":1786185752503,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","language":"en-IN","msg":"stt language pinned"}
+{"level":30,"time":1786185752504,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","text":"So the mic is on mute","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185754490,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","pending":"So the mic is on mute","msg":"speech end (local vad)"}
+{"level":30,"time":1786185754812,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","bargedIn":true,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185754963,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","pending":"So the mic is on mute","msg":"speech end (local vad)"}
+{"level":30,"time":1786185754964,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185755359,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","pending":"So the mic is on mute","msg":"speech end (local vad)"}
+{"level":30,"time":1786185756072,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","heard":"So the mic is on mute","msg":"demo mode: advancing script regardless of transcript"}
+{"level":30,"time":1786185756073,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","text":"So the mic is on mute","turnId":1,"msg":"user turn"}
+{"level":30,"time":1786185756075,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","replyLen":37,"turnId":1,"msg":"agent reply → speaking"}
+{"level":30,"time":1786185756306,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185756694,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","pending":"","msg":"speech end (local vad)"}
+{"level":30,"time":1786185756696,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","bargedIn":true,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185757730,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","pending":"","msg":"speech end (local vad)"}
+{"level":30,"time":1786185758475,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","pinned":"en-IN","detected":"kn-IN","msg":"dropped cross-language transcript fragment (language mismatch after pin)"}
+{"level":30,"time":1786185761757,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185762046,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","text":"Hello","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185762644,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","pending":"Hello","msg":"speech end (local vad)"}
+{"level":30,"time":1786185762754,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185763823,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CAbc36dc21ac67a138bae836594337fa3f","msg":"twilio stream stop"}
+{"level":30,"time":1786185774457,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","from":"+917014472677","msg":"inbound call → media stream"}
+{"level":40,"time":1786185776092,"pid":24680,"hostname":"AshwinSaklecha","msg":"DEMO_MODE is on — call flow is hardcoded, not driven by Claude"}
+{"level":30,"time":1786185776466,"pid":24680,"hostname":"AshwinSaklecha","msg":"twilio media stream connected"}
+{"level":30,"time":1786185776470,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","from":"+917014472677","msg":"call session started"}
+{"level":30,"time":1786185776472,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","msg":"playing greeting"}
+{"level":30,"time":1786185777307,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","language":"unknown","msg":"stt open"}
+{"level":30,"time":1786185778004,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","bargedIn":true,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185779865,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pending":"","msg":"speech end (local vad)"}
+{"level":30,"time":1786185780078,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185781526,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pending":"","msg":"speech end (local vad)"}
+{"level":30,"time":1786185782232,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","heard":"","msg":"demo mode: advancing script regardless of transcript"}
+{"level":30,"time":1786185782232,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"[demo: unheard]","turnId":1,"msg":"user turn"}
+{"level":30,"time":1786185782233,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","replyLen":37,"turnId":1,"msg":"agent reply → speaking"}
+{"level":30,"time":1786185782518,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185783372,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","language":"en-IN","msg":"stt language pinned"}
+{"level":30,"time":1786185783373,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Hey hello","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185785245,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pending":"Hey hello","msg":"speech end (local vad)"}
+{"level":30,"time":1786185785954,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","heard":"Hey hello","msg":"demo mode: advancing script regardless of transcript"}
+{"level":30,"time":1786185785954,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Hey hello","turnId":2,"msg":"user turn"}
+{"level":30,"time":1786185785954,"pid":24680,"hostname":"AshwinSaklecha","cmd":"webcmd","args":["browser","envoy","open","https://www.zepto.com/"],"msg":"webcmd browser"}
+{"level":30,"time":1786185787821,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185791108,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Alright, could you open Zepto for me please?","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185792799,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","replyLen":39,"turnId":2,"msg":"agent reply → speaking"}
+{"level":30,"time":1786185796475,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Okay","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185798017,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"।","language":"bn-IN","msg":"ignored garbage transcript"}
+{"level":30,"time":1786185804753,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pending":"Alright, could you open Zepto for me please? Okay","msg":"speech end (local vad)"}
+{"level":30,"time":1786185805465,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","heard":"Alright, could you open Zepto for me please? Okay","msg":"demo mode: advancing script regardless of transcript"}
+{"level":30,"time":1786185805466,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Alright, could you open Zepto for me please? Okay","turnId":3,"msg":"user turn"}
+{"level":30,"time":1786185805466,"pid":24680,"hostname":"AshwinSaklecha","cmd":"webcmd","args":["zepto","search","lays","--limit","5","--keep-tab","true","-f","json"],"msg":"webcmd site"}
+{"level":30,"time":1786185805687,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185812231,"pid":24680,"hostname":"AshwinSaklecha","cmd":"webcmd","args":["browser","envoy","open","https://www.zepto.com/pn/lays-indias-magic-masala-crunchy-potato-chips/pvid/07878a63-2656-4618-a7cc-ecfe8c2faf22"],"msg":"webcmd browser"}
+{"level":30,"time":1786185813365,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pending":"","msg":"speech end (local vad)"}
+{"level":30,"time":1786185814619,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185817829,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","replyLen":122,"turnId":3,"msg":"agent reply → speaking"}
+{"level":30,"time":1786185817984,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"So it added lace in my cart.","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185817985,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"and","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185819421,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"I also wanted to ask","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185820444,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Add","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185822161,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Let's say Amul milk","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185822639,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Could you add that?","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185822645,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"That's it","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185823591,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pending":"So it added lace in my cart. and I also wanted to ask Add Let's say Amul milk Could you add that? That's it","msg":"speech end (local vad)"}
+{"level":30,"time":1786185824293,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","heard":"So it added lace in my cart. and I also wanted to ask Add Let's say Amul milk Could you add that? That's it","msg":"demo mode: advancing script regardless of transcript"}
+{"level":30,"time":1786185824293,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"So it added lace in my cart. and I also wanted to ask Add Let's say Amul milk Could you add that? That's it","turnId":4,"msg":"user turn"}
+{"level":30,"time":1786185824294,"pid":24680,"hostname":"AshwinSaklecha","cmd":"webcmd","args":["zepto","add-to-cart","https://www.zepto.com/pn/lays-indias-magic-masala-crunchy-potato-chips/pvid/07878a63-2656-4618-a7cc-ecfe8c2faf22","--quantity","2","--keep-tab","true","-f","json"],"msg":"webcmd site"}
+{"level":30,"time":1786185827400,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185829998,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Right","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185835654,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Yes","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185835656,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pending":"Right Yes","msg":"speech end (local vad)"}
+{"level":30,"time":1786185836318,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pinned":"en-IN","detected":"kn-IN","msg":"dropped cross-language transcript fragment (language mismatch after pin)"}
+{"level":30,"time":1786185843455,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","replyLen":92,"turnId":4,"msg":"agent reply → speaking"}
+{"level":30,"time":1786185850947,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185852997,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pinned":"en-IN","detected":"hi-IN","msg":"dropped cross-language transcript fragment (language mismatch after pin)"}
+{"level":30,"time":1786185853606,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"I have four because I already","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185857796,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Okay, so I want also one","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185858090,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"150 add Amul milk","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185862825,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pending":"Right Yes I have four because I already Okay, so I want also one 150 add Amul milk","msg":"speech end (local vad)"}
+{"level":30,"time":1786185862933,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185869845,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pending":"Right Yes I have four because I already Okay, so I want also one 150 add Amul milk","msg":"speech end (local vad)"}
+{"level":30,"time":1786185870472,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185871888,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pending":"Right Yes I have four because I already Okay, so I want also one 150 add Amul milk","msg":"speech end (local vad)"}
+{"level":30,"time":1786185872595,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","heard":"Right Yes I have four because I already Okay, so I want also one 150 add Amul milk","msg":"demo mode: advancing script regardless of transcript"}
+{"level":30,"time":1786185872595,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Right Yes I have four because I already Okay, so I want also one 150 add Amul milk","turnId":5,"msg":"user turn"}
+{"level":30,"time":1786185872596,"pid":24680,"hostname":"AshwinSaklecha","cmd":"webcmd","args":["zepto","search","amul milk","--limit","10","--keep-tab","true","-f","json"],"msg":"webcmd site"}
+{"level":30,"time":1786185872815,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185874791,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pending":"","msg":"speech end (local vad)"}
+{"level":30,"time":1786185876525,"pid":24680,"hostname":"AshwinSaklecha","cmd":"webcmd","args":["zepto","add-to-cart","https://www.zepto.com/pn/amul-gold-full-cream-fresh-milk-pouch/pvid/51d55eac-ca29-4532-9b32-9b7d317f346a","--quantity","1","--keep-tab","true","-f","json"],"msg":"webcmd site"}
+{"level":30,"time":1786185876804,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","bargedIn":true,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185879383,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"So as it","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185879848,"pid":24680,"hostname":"AshwinSaklecha","cmd":"webcmd","args":["zepto","cart","--keep-tab","true","-f","json"],"msg":"webcmd site"}
+{"level":30,"time":1786185879984,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"As you can see, it has added.","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185879985,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pinned":"en-IN","detected":"hi-IN","msg":"dropped cross-language transcript fragment (language mismatch after pin)"}
+{"level":30,"time":1786185882013,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","replyLen":166,"turnId":5,"msg":"agent reply → speaking"}
+{"level":30,"time":1786185884558,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pending":"So as it As you can see, it has added.","msg":"speech end (local vad)"}
+{"level":30,"time":1786185888326,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185889733,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pending":"So as it As you can see, it has added.","msg":"speech end (local vad)"}
+{"level":30,"time":1786185890436,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","heard":"So as it As you can see, it has added.","msg":"demo mode: advancing script regardless of transcript"}
+{"level":30,"time":1786185890436,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"So as it As you can see, it has added.","turnId":6,"msg":"user turn"}
+{"level":30,"time":1786185890436,"pid":24680,"hostname":"AshwinSaklecha","cmd":"webcmd","args":["zepto","cart","--keep-tab","true","-f","json"],"msg":"webcmd site"}
+{"level":30,"time":1786185892106,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185893817,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","replyLen":87,"turnId":6,"msg":"agent reply → speaking"}
+{"level":30,"time":1786185895490,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Right Right","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185895687,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pending":"Right Right","msg":"speech end (local vad)"}
+{"level":30,"time":1786185896368,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185897344,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","pending":"Right Right","msg":"speech end (local vad)"}
+{"level":30,"time":1786185898053,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","heard":"Right Right","msg":"demo mode: advancing script regardless of transcript"}
+{"level":30,"time":1786185898053,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Right Right","turnId":7,"msg":"user turn"}
+{"level":30,"time":1786185898053,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","replyLen":32,"turnId":7,"msg":"agent reply → speaking"}
+{"level":30,"time":1786185898443,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","bargedIn":false,"msg":"speech start (local vad)"}
+{"level":30,"time":1786185901698,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Okay","language":"en-IN","msg":"stt transcript"}
+{"level":30,"time":1786185901699,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","text":"Thank you","language":"en-IN","msg":"stt transcript"}
+{"level":40,"time":1786185918058,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","turnId":7,"msg":"tts safety timeout — forcing finishSpeaking"}
+{"level":30,"time":1786185918117,"pid":24680,"hostname":"AshwinSaklecha","callSid":"CA89c892e5acc7fe5c9227abf358da6bd9","msg":"twilio stream stop"}

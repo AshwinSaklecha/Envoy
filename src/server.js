@@ -1,11 +1,13 @@
 import http from 'node:http';
 import { WebSocketServer } from 'ws';
+import Twilio from 'twilio';
 import { createApp } from './app.js';
 import { config, configuredIntegrations } from './config.js';
 import { logger } from './logger.js';
 import { openDb } from './db/index.js';
 import { createConsentStore } from './session/consent.js';
 import { attachMediaStream } from './voice/media-stream.js';
+import { createDemoScript } from './voice/demo-script.js';
 import { createSarvamStt } from './sarvam/stt.js';
 import { createSarvamTts } from './sarvam/tts.js';
 import { createMayaTts } from './maya/tts.js';
@@ -45,6 +47,16 @@ async function main() {
       })
     : null;
 
+  const webcmd = createWebcmdRunner({ session: config.browser.webcmdSession });
+
+  const twilioClient = integrations.twilio
+    ? Twilio(config.twilio.accountSid, config.twilio.authToken)
+    : null;
+  /** End a live call. Used by demo mode to hang up after the goodbye line plays. */
+  const hangupCall = twilioClient
+    ? (callSid) => twilioClient.calls(callSid).update({ status: 'completed' })
+    : null;
+
   const receipt = {
     sendEmail: createEmailSender({
       apiKey: config.resend.apiKey,
@@ -65,7 +77,6 @@ async function main() {
 
   if ((integrations.anthropic || integrations.gemini) && db) {
     const { createOrchestrator } = await import('./orchestrator/index.js');
-    const webcmd = createWebcmdRunner({ session: config.browser.webcmdSession });
     orchestrator = await createOrchestrator({
       db,
       consent,
@@ -124,10 +135,20 @@ async function main() {
       return;
     }
 
+    // Fresh script instance per call so its step counter starts at 0 every time.
+    const demoScript = config.demoMode
+      ? createDemoScript({ webcmd, whatsapp, db, hangup: hangupCall, upi: config.upi })
+      : null;
+    if (demoScript) {
+      logger.warn({ callSid: ws?.callSid }, 'DEMO_MODE is on — call flow is hardcoded, not driven by Claude');
+    }
+
     let callKey = null;
     const { cleanup, getSession } = attachMediaStream({
       twilioWs: ws,
       defaultLanguage: config.defaultLanguage,
+      demoMode: Boolean(demoScript),
+      greetingText: demoScript?.greeting,
       deps: {
         createStt: ({ languageCode }) =>
           createSarvamStt({
@@ -149,6 +170,7 @@ async function main() {
               }),
         handleTurn: async ({ text, session }) => {
           callKey = session.callSid || 'unknown';
+          if (demoScript) return demoScript.handleTurn({ text, session });
           if (!callHistories.has(callKey)) callHistories.set(callKey, []);
           const history = callHistories.get(callKey);
           return orchestrator.handleTurn({ text, session, history });

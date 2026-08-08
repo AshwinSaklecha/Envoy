@@ -97,15 +97,17 @@ test('claude: system prompt includes essential Envoy behavior', () => {
   assert.ok(SYSTEM_PROMPT.includes('Envoy'));
   assert.ok(SYSTEM_PROMPT.includes('MCP tools'));
   assert.ok(SYSTEM_PROMPT.includes('get_profile'));
-  assert.ok(SYSTEM_PROMPT.includes('send_whatsapp_message'));
+  assert.ok(SYSTEM_PROMPT.includes('zepto_order'));
+  assert.ok(SYSTEM_PROMPT.includes('zepto_payment_link'));
   assert.ok(SYSTEM_PROMPT.includes('send_whatsapp_media'));
   assert.ok(SYSTEM_PROMPT.includes('webcmd_screenshot'));
   assert.ok(SYSTEM_PROMPT.includes('webcmd_site'));
-  assert.ok(SYSTEM_PROMPT.includes('payment link'));
+  assert.ok(SYSTEM_PROMPT.includes('payment') || SYSTEM_PROMPT.includes('checkout'));
   assert.ok(SYSTEM_PROMPT.includes('record_consent'));
   assert.ok(SYSTEM_PROMPT.includes('call_number'));
   assert.ok(SYSTEM_PROMPT.includes('fetch_latest_media'));
   assert.ok(SYSTEM_PROMPT.includes('extract_document_fields'));
+  assert.ok(SYSTEM_PROMPT.includes('sync_site_address'));
 });
 
 test('claude: phone hint includes caller number and call sid', () => {

@@ -56,9 +56,14 @@ export function createSarvamStt({
         return;
       }
       if (msg.type === 'events' && msg.data?.signal_type) {
-        events.emit('vad', msg.data.signal_type);
-        if (msg.data.signal_type === 'START_SPEECH') events.emit('start_speech');
-        if (msg.data.signal_type === 'END_SPEECH') events.emit('end_speech');
+        const signal = String(msg.data.signal_type).toUpperCase();
+        events.emit('vad', signal);
+        if (signal === 'START_SPEECH' || signal === 'SPEECH_START') {
+          events.emit('start_speech');
+        }
+        if (signal === 'END_SPEECH' || signal === 'SPEECH_END') {
+          events.emit('end_speech');
+        }
       } else if (msg.type === 'data') {
         events.emit('transcript', {
           transcript: msg.data?.transcript ?? '',
@@ -66,6 +71,8 @@ export function createSarvamStt({
           raw: msg.data,
         });
       } else {
+        // Surface unexpected frames so live demos aren't silent mystery.
+        logger.debug({ type: msg.type, keys: Object.keys(msg) }, 'stt: unhandled frame');
         events.emit('message', msg);
       }
     });

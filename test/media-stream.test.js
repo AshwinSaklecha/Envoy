@@ -292,6 +292,10 @@ test('media-stream: defers second utterance while first turn is in flight', asyn
     },
     greetingText: null,
     flushDelayMs: 0,
+    // This test drives transcripts directly without audio frames, so local VAD
+    // never marks a new utterance. Disable the trailing-fragment window so the
+    // two synthetic utterances stay distinct.
+    trailingTranscriptMs: 0,
   });
 
   ws.emit(

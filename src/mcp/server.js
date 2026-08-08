@@ -5,7 +5,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 
 import { config } from '../config.js';
-import { redactPII } from '../logger.js';
+import { logger, redactPII } from '../logger.js';
+import { buildUpiLink, cartTotals, readCart, searchAndAdd } from '../portal/zepto.js';
 
 /**
  * Build the Envoy MCP server — genuine MCP tools Claude orchestrates.
@@ -88,7 +89,7 @@ export function createMcpServer({
     {
       title: 'Save caller profile',
       description:
-        'Create or update the caller profile. Sensitive IDs are encrypted at rest.',
+        'Create or update the caller profile (name, address, language). Sensitive IDs are encrypted at rest. Use after learning the caller name/address, or after sync_site_address.',
       inputSchema: {
         phone: z.string(),
         name: z.string().optional(),
@@ -106,6 +107,83 @@ export function createMcpServer({
       if (language != null) fields.push('language');
       audit('tool_call', { tool: 'upsert_profile', fields }, phone);
       return ok(profile);
+    }
+  );
+
+  server.registerTool(
+    'sync_site_address',
+    {
+      title: 'Import delivery address from Zepto/Blinkit into memory',
+      description:
+        'Read the delivery address currently selected on Zepto (or Blinkit) in the browser session, and save it to the caller profile for future calls (e.g. nearest cinema on District). Use when the caller says "Zepto pe mera address dikh raha hoga, save kar lo" / "save my Zepto address for later".',
+      inputSchema: {
+        phone: z.string().describe('Caller E.164 phone to save the address under'),
+        site: z
+          .enum(['zepto', 'blinkit'])
+          .optional()
+          .describe('Which grocery site to read. Default: zepto'),
+      },
+    },
+    async ({ phone, site: siteName = 'zepto' }) => {
+      if (!webcmd) return fail('webcmd runner not configured.');
+      try {
+        const { ZEPTO_ADDRESS_SCRIPT, parseStoredAddress, resolveSiteAddress } =
+          await import('../portal/site-address.js');
+
+        const homeUrl =
+          siteName === 'blinkit' ? 'https://blinkit.com/' : 'https://www.zepto.com/';
+        await webcmd.open(homeUrl);
+
+        // The site stores the real address in localStorage. Read that first —
+        // scraping the page yields the placeholder chip ("Other" / "-") or, on
+        // a search results page, a product name.
+        let address = null;
+        try {
+          address = parseStoredAddress(await webcmd.evalScript(ZEPTO_ADDRESS_SCRIPT));
+        } catch (err) {
+          logger.warn({ err: err.message, site: siteName }, 'stored address read failed');
+        }
+
+        // Fall back to the DOM only when storage gave us nothing usable.
+        if (!address) {
+          let locationResult = null;
+          try {
+            locationResult = await webcmd.site(siteName, 'location', []);
+          } catch {
+            /* location adapter is sparse; browser state is the better source */
+          }
+          try {
+            await webcmd.find('user-address');
+            await webcmd.click('user-address');
+          } catch {
+            /* already expanded or different UI */
+          }
+          address = resolveSiteAddress(locationResult, await webcmd.state());
+        }
+
+        if (!address) {
+          return fail(
+            `Could not read a clear delivery address from ${siteName}. Ask the caller to confirm their area/city, then upsert_profile.`
+          );
+        }
+
+        if (!db.getProfile(phone)) db.upsertProfile(phone, {});
+        const profile = db.upsertProfile(phone, { address });
+        audit(
+          'tool_call',
+          { tool: 'sync_site_address', site: siteName, addressLen: address.length },
+          phone
+        );
+        return ok({
+          site: siteName,
+          address,
+          saved_to_profile: true,
+          profile,
+          spokenSummary: `Saved your ${siteName} delivery address for later: ${address}`,
+        });
+      } catch (err) {
+        return fail(err.message);
+      }
     }
   );
 
@@ -303,6 +381,51 @@ export function createMcpServer({
     return t.length <= max ? t : `${t.slice(0, max)}\n…[truncated]`;
   }
 
+  /**
+   * Read the Zepto cart back and confirm the add actually landed.
+   *
+   * @param {any} addResult raw result from the add-to-cart adapter
+   * @returns {Promise<{ok: boolean, message?: string, item_count?: number, total?: number, items?: object[]}>}
+   */
+  async function verifyZeptoCart(addResult) {
+    const claimed = Array.isArray(addResult) ? addResult[0] : addResult;
+    let rows = [];
+    try {
+      const cart = await webcmd.site('zepto', 'cart', []);
+      rows = Array.isArray(cart) ? cart : [];
+    } catch (err) {
+      // The adapter throws EMPTY_RESULT on an empty cart, which is exactly the
+      // failure we are looking for rather than an error to surface verbatim.
+      if (!/EMPTY_RESULT|returned no data/i.test(err.message)) {
+        return {
+          ok: false,
+          message: `Added the item but could not read the cart back to confirm it: ${err.message}`,
+        };
+      }
+    }
+
+    if (!rows.length) {
+      return {
+        ok: false,
+        message:
+          'Zepto reported the item was added but the cart is still empty — this means no delivery address is selected on the account. Tell the caller you need their delivery address confirmed before you can build the order; do NOT tell them the item is in the cart.',
+      };
+    }
+
+    const item_count = rows.reduce((sum, row) => sum + Number(row.quantity || 0), 0);
+    const total = rows.reduce(
+      (sum, row) => sum + Number(row.price || 0) * Number(row.quantity || 0),
+      0
+    );
+    return {
+      ok: true,
+      item_count,
+      total,
+      items: rows.map((r) => ({ title: r.title, quantity: r.quantity, price: r.price })),
+      claimed_product_id: claimed?.product_id,
+    };
+  }
+
   function isFinalSiteCommand(command) {
     const normalized = String(command ?? '').toLowerCase().replace(/[_\s]+/g, '-');
     if (!normalized || normalized === 'add-to-cart') return false;
@@ -455,6 +578,119 @@ export function createMcpServer({
     }
   );
 
+  // ── Zepto (deterministic one-shot ordering) ─────────────────────────
+
+  server.registerTool(
+    'zepto_order',
+    {
+      title: 'Search Zepto and add an item to the cart',
+      description:
+        'THE way to put anything in the Zepto cart. One call searches Zepto for the item, picks the product that actually matches what the caller said, adds it, and confirms against the real cart. Use this whenever the caller asks to search for, add, order or buy something — do NOT chain webcmd_site search/add-to-cart by hand. Returns the item added and the verified cart with its exact total.',
+      inputSchema: {
+        item: z
+          .string()
+          .describe('What the caller asked for, in their words, e.g. "lays chips" or "amul milk"'),
+        quantity: z.number().int().min(1).max(12).optional().describe('Defaults to 1'),
+      },
+    },
+    async ({ item, quantity }) => {
+      if (!webcmd) return fail('webcmd runner not configured.');
+      try {
+        const result = await searchAndAdd(webcmd, { item, quantity: quantity ?? 1 });
+        audit('tool_call', {
+          tool: 'zepto_order',
+          item,
+          ok: result.ok,
+          reason: result.reason,
+        });
+        if (!result.ok) {
+          if (result.reason === 'no_match') {
+            return ok({
+              added: false,
+              message: result.message,
+              alternatives: result.alternatives,
+              next: 'Read these options to the caller and ask which one they want.',
+            });
+          }
+          return fail(result.message);
+        }
+        return ok(result);
+      } catch (err) {
+        return fail(err.message);
+      }
+    }
+  );
+
+  server.registerTool(
+    'zepto_cart',
+    {
+      title: 'Read the Zepto cart',
+      description:
+        'Read the real Zepto cart: every line item and the exact total in rupees. Use this before quoting any amount to the caller. Never estimate a total.',
+      inputSchema: {},
+    },
+    async () => {
+      if (!webcmd) return fail('webcmd runner not configured.');
+      try {
+        const rows = await readCart(webcmd);
+        const totals = cartTotals(rows);
+        audit('tool_call', { tool: 'zepto_cart', item_count: totals.item_count });
+        if (!totals.item_count) {
+          return ok({ empty: true, message: 'The Zepto cart is empty.', ...totals });
+        }
+        return ok(totals);
+      } catch (err) {
+        return fail(err.message);
+      }
+    }
+  );
+
+  server.registerTool(
+    'zepto_payment_link',
+    {
+      title: 'Send the Zepto payment link on WhatsApp',
+      description:
+        'Read the real cart total and send the caller a UPI payment link for exactly that amount on WhatsApp. Call this only after the caller has confirmed they want to pay. The amount is taken from the cart, never from you.',
+      inputSchema: {
+        phone: z.string().describe('Caller phone in E.164, e.g. +9170...'),
+      },
+    },
+    async ({ phone }) => {
+      if (!webcmd) return fail('webcmd runner not configured.');
+      if (!whatsapp?.sendMessage) return fail('WhatsApp not configured. Link was NOT sent.');
+      try {
+        const totals = cartTotals(await readCart(webcmd));
+        if (!totals.item_count) {
+          return fail('The Zepto cart is empty — there is nothing to pay for yet.');
+        }
+
+        const link = buildUpiLink({
+          vpa: config.upi.vpa,
+          name: config.upi.payeeName,
+          amount: totals.total,
+          note: 'Zepto order via Envoy',
+        });
+        const lines = totals.items.map(
+          (i) => `• ${i.title} × ${i.quantity} — ₹${i.price * i.quantity}`
+        );
+        const text = [
+          'Your Zepto order',
+          ...lines,
+          `Total: ₹${totals.total}`,
+          '',
+          `Pay here: ${link}`,
+        ].join('\n');
+
+        const result = await whatsapp.sendMessage(phone, text);
+        audit('tool_call', { tool: 'zepto_payment_link', total: totals.total }, phone);
+        if (result.ok === false) return fail('WhatsApp rejected the payment link.');
+        return ok({ sent: true, total: totals.total, items: totals.items, link });
+      } catch (err) {
+        return fail(err.message);
+      }
+    }
+  );
+
   // ── Site adapters (webcmd structured commands) ──────────────────────
 
   server.registerTool(
@@ -494,6 +730,17 @@ export function createMcpServer({
           command,
           final: needsConsent,
         });
+
+        // Zepto reports `{ok: true, "Added to cart"}` even when nothing was
+        // added — which happens whenever no delivery address is selected. Left
+        // unchecked the caller is told their item is in the basket and only
+        // finds out at the payment step. Confirm against the real cart.
+        if (siteName === 'zepto' && command === 'add-to-cart') {
+          const verdict = await verifyZeptoCart(result);
+          if (!verdict.ok) return fail(verdict.message);
+          return ok({ site: siteName, command, result, cart_verified: verdict });
+        }
+
         return ok({ site: siteName, command, result: typeof result === 'string' ? truncateOut(result) : result });
       } catch (err) {
         return fail(err.message);
@@ -528,15 +775,27 @@ export function createMcpServer({
     {
       title: 'Take a browser screenshot',
       description:
-        'Capture a screenshot of the current browser page. Returns the file path.',
+        'Capture a screenshot of the current browser page and save it to disk. Returns filePath, which you pass straight to send_whatsapp_media.',
       inputSchema: {},
     },
     async () => {
       if (!webcmd) return fail('webcmd runner not configured.');
       try {
-        const out = await webcmd.screenshot();
-        audit('tool_call', { tool: 'webcmd_screenshot' });
-        return ok({ screenshot: truncateOut(out) });
+        const dir = path.resolve('data', 'screenshots');
+        fs.mkdirSync(dir, { recursive: true });
+        const filePath = path.join(dir, `shot-${Date.now()}.png`);
+
+        // webcmd streams the PNG to stdout as base64 and accepts no output
+        // path, but WhatsApp media needs a real file — so decode it ourselves.
+        const base64 = String(await webcmd.screenshot()).replace(/\s+/g, '');
+        if (!/^[A-Za-z0-9+/=]+$/.test(base64) || base64.length < 100) {
+          return fail('Screenshot did not produce an image.');
+        }
+        fs.writeFileSync(filePath, Buffer.from(base64, 'base64'));
+
+        const { size } = fs.statSync(filePath);
+        audit('tool_call', { tool: 'webcmd_screenshot', bytes: size });
+        return ok({ filePath, bytes: size });
       } catch (err) {
         return fail(err.message);
       }

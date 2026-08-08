@@ -109,9 +109,12 @@ export function createWebcmdRunner({
       const args = Array.isArray(target) ? target : [String(target)];
       return browser(['fill', ...args, String(text)]);
     },
-    screenshot(path) {
-      const args = path ? ['screenshot', path] : ['screenshot'];
-      return browser(args);
+    /**
+     * Capture the page as base64 PNG on stdout. This webcmd build takes no
+     * output path, so callers decode and write the file themselves.
+     */
+    screenshot() {
+      return browser(['screenshot']);
     },
     scroll(direction) {
       return browser(['scroll', direction]);
@@ -126,6 +129,19 @@ export function createWebcmdRunner({
     },
     select(target, option) {
       return browser(['select', String(target), String(option)]);
+    },
+    /**
+     * Evaluate JavaScript in the browser page and return its stdout.
+     *
+     * The script is base64-wrapped because commands are spawned through the
+     * Windows shell, where cmd.exe consumes `&&`, `||` and friends inside an
+     * inline script and corrupts it before webcmd ever sees it.
+     *
+     * @param {string} script JS expression to evaluate in the page
+     */
+    evalScript(script) {
+      const encoded = Buffer.from(String(script), 'utf8').toString('base64');
+      return browser(['eval', `eval(atob('${encoded}'))`]);
     },
 
     // ── Site adapter commands ──
@@ -150,11 +166,25 @@ export function createWebcmdRunner({
   };
 }
 
+/**
+ * Quote an argument for the Windows shell.
+ *
+ * `spawn` with `shell: true` hands the argv to cmd.exe as one string, so a
+ * two-word product like "amul milk" arrives as two arguments and the adapter
+ * rejects it. Quoting keeps multi-word values intact.
+ */
+function quoteForShell(arg) {
+  const value = String(arg);
+  if (!/[\s"]/.test(value)) return value;
+  return `"${value.replace(/"/g, '\\"')}"`;
+}
+
 function defaultRun(argv) {
   return new Promise((resolve) => {
     const [cmd, ...args] = argv;
-    const child = spawn(cmd, args, {
-      shell: process.platform === 'win32',
+    const useShell = process.platform === 'win32';
+    const child = spawn(cmd, useShell ? args.map(quoteForShell) : args, {
+      shell: useShell,
       env: process.env,
     });
     let stdout = '';

@@ -85,6 +85,20 @@ export const config = {
     webcmdSession: optional('WEBCMD_SESSION', 'envoy'),
   },
 
+  /** Payee for the UPI links sent after an order is confirmed. */
+  upi: {
+    vpa: optional('UPI_VPA', 'ashwin@upi'),
+    payeeName: optional('UPI_PAYEE_NAME', 'Envoy Orders'),
+  },
+
+  /**
+   * Scripted-demo mode: bypasses the LLM entirely and drives a fixed call
+   * flow (voice/demo-script.js) so a timed recording never derails on a
+   * mis-transcription. Real Zepto/WhatsApp actions still happen — only the
+   * spoken lines and the turn-taking are hardcoded.
+   */
+  demoMode: optional('DEMO_MODE', 'false').toLowerCase() === 'true',
+
 };
 
 /** Which optional integrations are configured (for startup diagnostics). */
