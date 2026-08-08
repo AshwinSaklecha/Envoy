@@ -17,7 +17,22 @@
  *   3. `seats` accepts a full seat-layout URL (from `showtimes`) or a showId.
  *      When a URL is available it is preferred — it carries the contentId the
  *      showId path would otherwise need.
+ *   4. Every command runs with `--site-session ephemeral`. District's persistent
+ *      site session wedges: once a leased tab is stuck, every later command
+ *      dies on `page.goto: Timeout 30000ms exceeded` navigating to
+ *      district.in — even though the host is reachable and the generic browser
+ *      opens it fine. Ephemeral sessions still carry the login (it lives in the
+ *      Chrome profile, not the site session), so this costs nothing.
  */
+
+/**
+ * Flags every District command needs.
+ *
+ * `--site-session ephemeral` avoids the wedged-persistent-session failure
+ * above; `--keep-tab true` leaves the window on screen because the demo is
+ * being screen-recorded.
+ */
+const SESSION_ARGS = ['--site-session', 'ephemeral', '--keep-tab', 'true'];
 
 /** Strip case, punctuation and spacing so "Pushpa 2" and "pushpa-2" compare equal. */
 function normalize(text) {
@@ -108,8 +123,9 @@ export function deriveLocationFromAddress(address) {
  * @param {string[]} args
  */
 async function districtSite(webcmd, command, args) {
+  const full = [...args, ...SESSION_ARGS];
   try {
-    return await webcmd.site('district', command, args);
+    return await webcmd.site('district', command, full);
   } catch (err) {
     const stdout = err?.result?.stdout;
     if (stdout) {
@@ -150,7 +166,6 @@ async function resolveLocation(webcmd, { location, address } = {}) {
     const result = await districtSite(webcmd, 'set-location', [
       String(location).trim(),
       '--rank', '1',
-      '--keep-tab', 'true',
       '--window', 'foreground',
     ]);
     return { used: true, resolvedName: String(location).trim(), result };
@@ -166,7 +181,6 @@ async function resolveLocation(webcmd, { location, address } = {}) {
         setResult = await districtSite(webcmd, 'set-location', [
           derived.area,
           '--rank', '1',
-          '--keep-tab', 'true',
           '--window', 'foreground',
         ]);
         chosen = derived.area;
@@ -175,7 +189,6 @@ async function resolveLocation(webcmd, { location, address } = {}) {
         setResult = await districtSite(webcmd, 'set-location', [
           derived.city,
           '--rank', '1',
-          '--keep-tab', 'true',
           '--window', 'foreground',
         ]);
         chosen = derived.city;
@@ -184,7 +197,6 @@ async function resolveLocation(webcmd, { location, address } = {}) {
       setResult = await districtSite(webcmd, 'set-location', [
         derived.city,
         '--rank', '1',
-        '--keep-tab', 'true',
         '--window', 'foreground',
       ]);
     }
@@ -232,7 +244,7 @@ export function createDistrictPortal({ webcmd }) {
 
       const loc = await resolveLocation(webcmd, { location, address });
 
-      const args = [movie, '--limit', '15', '--keep-tab', 'true', '--window', 'foreground'];
+      const args = [movie, '--limit', '15', '--window', 'foreground'];
       if (loc.resolvedName) {
         // Use the area when we resolved one, otherwise the city. `--near` is
         // the area filter, `--city` the city filter.
@@ -306,7 +318,9 @@ export function createDistrictPortal({ webcmd }) {
     async pickSeats({ show, count = 2, maxPrice = null }) {
       if (!show) throw new Error('show is required for district_pick_seats (pass the url or showId from district_find_shows).');
       const n = Math.max(1, Math.min(10, Number(count) || 2));
-      const args = [show, '--count', String(n), '--together', 'adjacent', '--limit', '300', '--keep-tab', 'true'];
+      // `--together` is a boolean flag, not a value — passing "adjacent"
+      // fails with `together must be a boolean flag`.
+      const args = [show, '--count', String(n), '--together', '--limit', '300'];
       if (maxPrice != null) args.push('--max-price', String(maxPrice));
 
       const result = await districtSite(webcmd, 'seats', args);
@@ -360,7 +374,7 @@ export function createDistrictPortal({ webcmd }) {
       if (!Array.isArray(seats) || !seats.length) {
         throw new Error('seats (array of seat labels) is required for district_checkout — take them from district_pick_seats.');
       }
-      const args = [show, '--seats', seats.join(','), '--timeout', String(timeout), '--keep-tab', 'true', '--window', 'foreground'];
+      const args = [show, '--seats', seats.join(','), '--timeout', String(timeout), '--window', 'foreground'];
       const result = await districtSite(webcmd, 'checkout', args);
       const row = toRows(result)[0] || {};
 
@@ -406,7 +420,7 @@ export function createDistrictPortal({ webcmd }) {
      * The demo handoff needs login — this is the read that proves it.
      */
     async whoami() {
-      const result = await districtSite(webcmd, 'whoami', ['--keep-tab', 'true', '--window', 'foreground']);
+      const result = await districtSite(webcmd, 'whoami', ['--window', 'foreground']);
       const row = toRows(result)[0] || {};
       return {
         logged_in: Boolean(row.logged_in ?? row.loggedIn),
